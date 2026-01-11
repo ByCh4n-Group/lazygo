@@ -1,170 +1,68 @@
 # Lazy Go Template
 
-Basit ve verimli Go CLI araçları geliştirmek için bir şablon proje.
+A minimal Go CLI template with internationalization, embedded assets, and CI/CD workflows.
 
-## Özellikler
+Features
 
-- 🌍 **Çoklu Dil Desteği (i18n)** - Sistem dilini otomatik algılar, varsayılan İngilizce
-- 📦 **EmbedFS** - Dil dosyaları ve statik içerik binary'e gömülür
-- 🏗️ **Temiz Mimari** - `cmd/`, `pkg/`, `internal/`, `assets/` yapısı
-- 🚀 **CI/CD** - GitHub Actions ile otomatik test, lint ve release
-- 🔧 **Kolay Flagler** - `-v/--version`, `-h/--help`, `-l/--lang` hazır
+- Internationalization (i18n) using embedded JSON files.
+- Embedded assets with Go's embed package.
+- Clear project layout (cmd/, pkg/, internal/, assets/).
+- CI and release automation via GitHub Actions.
+- Common CLI flags: `--help`, `--version`, `--lang`, `--verbose`.
 
-## Proje Yapısı
+Quick Start
 
-```
-lazy_go/
-├── cmd/
-│   └── lazy_go/
-│       └── main.go          # Uygulama giriş noktası
-├── internal/
-│   └── app/
-│       └── app.go           # Ana uygulama mantığı
-├── pkg/
-│   ├── flags/
-│   │   └── flags.go         # CLI flag yönetimi
-│   └── i18n/
-│       └── i18n.go          # Çoklu dil desteği
-├── assets/
-│   ├── embed.go             # EmbedFS tanımları
-│   └── locales/
-│       ├── en.json          # İngilizce çeviriler
-│       └── tr.json          # Türkçe çeviriler
-├── .github/
-│   └── workflows/
-│       ├── ci.yml           # CI pipeline
-│       └── release.yml      # CD/Release pipeline
-├── Makefile                 # Build komutları
-├── go.mod                   # Go modül tanımı
-└── README.md
-```
+Requirements: Go 1.21+.
 
-## Hızlı Başlangıç
-
-### Gereksinimler
-
-- Go 1.21+
-- Make (opsiyonel)
-
-### Kurulum
+Clone, build, and run:
 
 ```bash
-# Projeyi klonla
 git clone https://github.com/user/lazy_go.git
 cd lazy_go
 
-# Bağımlılıkları indir
+# Install dependencies
 go mod download
 
-# Derle
+# Build
 make build
-# veya
+# or
 go build -o bin/lazy_go ./cmd/lazy_go
 
-# Çalıştır
+# Run
 ./bin/lazy_go --help
 ```
 
-### Kullanım
+Basic Usage
 
-```bash
-# Yardım göster
-./bin/lazy_go --help
-./bin/lazy_go -h
+- Show help: `./bin/lazy_go --help`
+- Show version: `./bin/lazy_go --version`
+- Set language: `./bin/lazy_go --lang=tr`
+- Verbose output: `./bin/lazy_go --verbose`
 
-# Sürüm bilgisi
-./bin/lazy_go --version
-./bin/lazy_go -v
+Development
 
-# Dil değiştir
-./bin/lazy_go --lang=tr
-./bin/lazy_go -l tr
-```
+Common Make targets:
+- `make build` - build the binary
+- `make run` - build and run
+- `make test` - run tests
+- `make lint` - run linter
+- `make cross-build` - build for multiple platforms
 
-## Geliştirme
+Internationalization
 
-### Make Komutları
+Translation files live in `assets/locales/` as JSON files. English text is used as the message key. To add a new language, add `assets/locales/xx.json` and rebuild.
 
-```bash
-make build          # Derle
-make run            # Derle ve çalıştır
-make test           # Testleri çalıştır
-make test-coverage  # Coverage raporu oluştur
-make lint           # Linter çalıştır
-make fmt            # Kodu formatla
-make clean          # Build dosyalarını temizle
-make cross-build    # Tüm platformlar için derle
-make help           # Tüm komutları göster
-```
+CI / Release
 
-### Yeni Dil Eklemek
+- CI: tests, linting, and build run on push and pull requests.
+- Release: building and uploading binaries to GitHub Releases on new releases.
 
-1. `assets/locales/` klasörüne yeni bir JSON dosyası ekleyin (örn: `de.json`)
-2. Tüm anahtarları çevirin
-3. Otomatik olarak algılanacaktır
+Supported platforms
 
-```json
-{
-  "app_description": "Ein einfaches und effizientes CLI-Tool",
-  "welcome_message": "Willkommen!"
-}
-```
+- Linux (amd64, arm64)
+- macOS (amd64, arm64)
+- Windows (amd64)
 
-### Yeni Flag Eklemek
+# MIT License
 
-[pkg/flags/flags.go](pkg/flags/flags.go) dosyasını düzenleyin:
-
-```go
-type Config struct {
-    // ... mevcut flagler
-    YeniFLag string  // Yeni flaginiz
-}
-
-func Parse() *Config {
-    // ...
-    flag.StringVar(&cfg.YeniFlag, "yeni", "", i18n.T("flag_yeni_desc"))
-}
-```
-
-## CI/CD
-
-### CI Pipeline (ci.yml)
-
-Her push ve PR'da otomatik çalışır:
-- ✅ Unit testler
-- ✅ Race condition kontrolü
-- ✅ Linting (golangci-lint)
-- ✅ Build kontrolü
-
-### Release Pipeline (release.yml)
-
-Yeni release oluşturulduğunda:
-- 🔨 Tüm platformlar için binary derlenir
-- 📦 tar.gz/zip arşivleri oluşturulur
-- 📤 GitHub Releases'a otomatik yüklenir
-- 🔐 SHA256 checksum dosyası oluşturulur
-
-### Release Oluşturma
-
-```bash
-# Yeni tag oluştur
-git tag v1.0.0
-git push origin v1.0.0
-
-# GitHub'da release oluştur
-# Actions otomatik olarak binary'leri derleyip yükleyecek
-```
-
-## Desteklenen Platformlar
-
-| OS      | Arch  | Binary                      |
-|---------|-------|-----------------------------|
-| Linux   | amd64 | lazy_go-vX.X.X-linux-amd64  |
-| Linux   | arm64 | lazy_go-vX.X.X-linux-arm64  |
-| macOS   | amd64 | lazy_go-vX.X.X-darwin-amd64 |
-| macOS   | arm64 | lazy_go-vX.X.X-darwin-arm64 |
-| Windows | amd64 | lazy_go-vX.X.X-windows-amd64.exe |
-
-## Lisans
-
-MIT License - [LICENSE](LICENSE) dosyasına bakın.
+This project is licensed under the MIT License. See `[LICENSE](LICENSE)` for details.
