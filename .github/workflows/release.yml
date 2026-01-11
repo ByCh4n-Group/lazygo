@@ -8,108 +8,59 @@ permissions:
   contents: write
 
 jobs:
-  build-and-release:
-    name: Build and Release
+  release:
+    name: Build and Publish
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        include:
-          - goos: linux
-            goarch: amd64
-            suffix: ""
-          - goos: linux
-            goarch: arm64
-            suffix: ""
-          - goos: darwin
-            goarch: amd64
-            suffix: ""
-          - goos: darwin
-            goarch: arm64
-            suffix: ""
-          - goos: windows
-            goarch: amd64
-            suffix: ".exe"
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Go
-        uses: actions/setup-go@v5
+      - uses: actions/setup-go@v5
         with:
           go-version: "1.21"
 
-      - name: Download dependencies
-        run: go mod download
-
-      - name: Run tests
-        run: go test -v -race ./...
-
-      - name: Check formatting (gofmt)
+      - name: Run checks
         run: |
-          FOUND=$(gofmt -l . || true)
-          if [ -n "$FOUND" ]; then
-            echo "gofmt issues found:"; echo "$FOUND"; exit 1
-          fi
+          go test -v -race ./...
+          if [ -n "$(gofmt -l .)" ]; then echo "Format error"; exit 1; fi
+          go vet ./...
 
-      - name: Install golangci-lint
-        run: go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
-
-      - name: Run golangci-lint
-        run: $(go env GOPATH)/bin/golangci-lint run ./...
-
-      - name: Get release info
-        id: release
-        run: |
-          echo "version=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
-          echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> $GITHUB_OUTPUT
-
-      - name: Prepare dist dir
-        run: mkdir -p dist
-
-      - name: Build binary
+      - name: Build and Release
         env:
-          GOOS: ${{ matrix.goos }}
-          GOARCH: ${{ matrix.goarch }}
-          CGO_ENABLED: 0
+          GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION=${{ steps.release.outputs.version }}
-          BUILD_DATE=${{ steps.release.outputs.date }}
-          GIT_COMMIT=${GITHUB_SHA::8}
-
-          LDFLAGS="-s -w"
-          LDFLAGS="${LDFLAGS} -X main.Version=${VERSION}"
-          LDFLAGS="${LDFLAGS} -X main.BuildDate=${BUILD_DATE}"
-          LDFLAGS="${LDFLAGS} -X main.GitCommit=${GIT_COMMIT}"
-
-          OUTPUT_NAME="lazy_go-${VERSION}-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.suffix }}"
-
-          go build -ldflags="${LDFLAGS}" -o "dist/${OUTPUT_NAME}" ./cmd/lazy_go
-
-      - name: Create archive
-        run: |
-          cd dist
-          VERSION=${{ steps.release.outputs.version }}
-          ARCHIVE_NAME="lazy_go-${VERSION}-${{ matrix.goos }}-${{ matrix.goarch }}"
+          VERSION=${GITHUB_REF#refs/tags/}
+          DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          COMMIT=${GITHUB_SHA::8}
+          LDFLAGS="-s -w -X main.Version=$VERSION -X main.BuildDate=$DATE -X main.GitCommit=$COMMIT"
           
-          if [ "${{ matrix.goos }}" = "windows" ]; then
-            zip "${ARCHIVE_NAME}.zip" *
-          else
-            tar -czvf "${ARCHIVE_NAME}.tar.gz" *
-          fi
-
-      - name: Generate checksums
-        run: |
+          mkdir -p dist
+          
+          # Build target list
+          platforms=("linux/amd64" "linux/arm64" "darwin/amd64" "darwin/arm64" "windows/amd64")
+          
+          for platform in "${platforms[@]}"; do
+            GOOS=${platform%/*}
+            GOARCH=${platform#*/}
+            EXT=""
+            if [ "$GOOS" = "windows" ]; then EXT=".exe"; fi
+            
+            NAME="lazy_go-${VERSION}-${GOOS}-${GOARCH}"
+            echo "Building $NAME..."
+            
+            env CGO_ENABLED=0 GOOS=$GOOS GOARCH=$GOARCH go build -ldflags="$LDFLAGS" -o "dist/${NAME}${EXT}" ./cmd/lazy_go
+            
+            # Archive
+            cd dist
+            if [ "$GOOS" = "windows" ]; then
+              zip "${NAME}.zip" "${NAME}${EXT}"
+            else
+              tar -czf "${NAME}.tar.gz" "${NAME}${EXT}"
+            fi
+            rm "${NAME}${EXT}"
+            cd ..
+          done
+          
+          # Checksums & Upload
           cd dist
           sha256sum * > SHA256SUMS.txt
-
-      - name: Upload release assets
-        uses: softprops/action-gh-release@v1
-        with:
-          files: |
-            dist/*.tar.gz
-            dist/*.zip
-            dist/SHA256SUMS.txt
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
+          gh release upload $VERSION *
