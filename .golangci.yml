@@ -19,8 +19,6 @@ linters-settings:
 
 run:
   timeout: 5m
-  skip-dirs:
-    - vendor
 
 issues:
   exclude-dirs:
