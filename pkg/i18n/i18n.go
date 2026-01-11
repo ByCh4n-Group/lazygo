@@ -19,7 +19,6 @@ type Translator struct {
 
 var (
 	defaultTranslator *Translator
-	once              sync.Once
 )
 
 // init initializes the default translator
