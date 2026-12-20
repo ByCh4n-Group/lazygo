@@ -1,9 +1,9 @@
 #!/bin/sh
 
-libshutil_check_cmd "mkdir" "chmod" "go"
-
 case "${1}" in
 	"init")
+		libshutil_check_cmd "mkdir" "chmod" "go"
+
 		exec sh "./scripts/init/backend.sh" -b "${BASE_BACKEND}" -t "${BACKEND_TEMPLATE}" -p "${BACKEND_PROJECT_NAME}" -i
 	;;
 	"list")

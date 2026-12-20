@@ -1,6 +1,9 @@
 echo "Lazy GO - easy and fast project base templating for golang."
 echo ""
-echo "Available modules"
+echo "======================="
+echo "|| Available modules ||"
+echo "======================="
+echo ""
 for f in "backend" ; do
 	if [ -f "./scripts/module/${f}.sh" ] ; then
 		set -- "help"
@@ -10,4 +13,4 @@ for f in "backend" ; do
 	fi
 done
 echo "General usage of ${0}:"
-echo "    ~$ <OPTION_VARIABLE>=<value> sh ${0} <module> <par>+..."
+echo "    ~$ <OPTION_VARIABLE>=<value> sh ${0} <module> <par>..."
