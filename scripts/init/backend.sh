@@ -62,22 +62,44 @@ while getopts "lit:b:p:" "opt" ; do
 # you can modify as you wish.
 set -e
 
-while getopts \"hbo:s:\" opt ; do
+if ! command -v go ; then
+	echo \"[x] GO compiler not found in your path!\"
+	exit 1
+fi
+
+# Load \"conf.sh\" and defaulting.
+if [ -f \"./conf.sh\" ] ; then
+    . \"./conf.sh\"
+fi
+
+[ -z \"\${SRC}\" ] && SRC=\"main.go\"
+[ -z \"\${OUT}\" ] && OUT=\"project001\" 
+ 
+while getopts \"bco:s:\" opt ; do
     case \"\${opt}\" in
-        \"h\")
-            :
-        ;;
         \"b\")
-            :
+            go build -o \"\${OUT}\" \"\${SRC}\"
+        ;;
+        \"c\")
+            [ -f \"\${OUT}\" ] && { 
+                rm -rf \"\${OUT}\"
+                echo \"Cleaned.\"
+            } || {
+                echo \"OUT file not found, nothing to clean.\"
+            }
         ;;
         \"o\")
-            :
+            [ -n \"\${OPTARG}\" ] && OUT=\"\${OPTARG}\"
         ;;
         \"s\")
-            :
+            [ -n \"\${OPTARG}\" ] && SRC=\"\${OPTARG}\"
         ;;
         *)
-            :
+            echo \"Usage of ${0}:\"
+            echo \"   -b         build project.\"
+            echo \"   -o <par>   output path.\"
+            echo \"   -s <par>   source file.\"
+            echo \"\"
         ;;
     esac
 done
