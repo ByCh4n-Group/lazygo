@@ -19,6 +19,29 @@ cd "lazygo"
 sh lazygo.sh help
 ```
 
+## The conf.sh
+
+Easy configuration mechanism with simple shell variables, you just create a file named as `conf.sh` and type fields like:
+
+```sh
+BASE_FRONTEND="frontend"
+BASE_BACKEND="backend"
+BASE_DOCKER="docker"
+
+## Backend specific.
+BACKEND_PROJECT_NAME="project001"
+BACKEND_TEMPLATE="gogf"
+
+## Frontend specific.
+FRONTEND_PROJECT_NAME="project001"
+FRONTEND_TEMPLATE="purereact"
+...
+```
+
+## Modules
+
+Modules under the `scripts/module` directory, that every *.sh file is a module and you can like `sh lazygo.sh <module>` without all path name and .sh suffix. Also you can add your module.
+
 ### Backend
 
 ```sh
@@ -26,6 +49,7 @@ sh lazygo.sh backend help
 ```
 
 and the output will like this:
+
 ```
 ==== Arguments, parameters and variable definitions for lazygo.sh backend ====
 
