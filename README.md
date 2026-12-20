@@ -4,8 +4,8 @@ Lazy GO is an simple go tamplating project via shell scripts.
 
 You can easily bootstrap with this script:
 
-- backend
 - frontend
+- backend
 - docker
 - database 
 
@@ -36,6 +36,22 @@ BACKEND_TEMPLATE="gogf"
 FRONTEND_PROJECT_NAME="project001"
 FRONTEND_TEMPLATE="purereact"
 ...
+```
+
+Also you can develop a logic like using dot(.) source, simple tree for this:
+```
+# Sample tree looks like:
+.
+|- ./conf.sh # <- entry point
+|- ./conf/
+   |- ./conf/backend.sh
+   |- ./conf/frontend.sh
+   |- ./conf/database.sh
+
+# Context of ./conf.sh:
+. ./conf/backend.sh
+. ./conf/frontend.sh
+. ./conf/database.sh
 ```
 
 ## Modules

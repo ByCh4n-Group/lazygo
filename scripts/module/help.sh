@@ -4,7 +4,7 @@ echo "======================="
 echo "|| Available modules ||"
 echo "======================="
 echo ""
-for f in "backend" ; do
+for f in "backend" "frontend" ; do
 	if [ -f "./scripts/module/${f}.sh" ] ; then
 		set -- "help"
 		echo "***** ${f} *****"

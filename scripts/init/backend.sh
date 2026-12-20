@@ -108,7 +108,8 @@ done
 
 # ==== End of the build script ====" > "${BASE_DIR}/build.sh" && chmod u+x "${BASE_DIR}/build.sh" 
 
-			## Execute templating.
+			## Run the template script.
+			echo "Run the template script."
 			if [ -f "./scripts/templates/backend/${TEMPLATE}.sh" ] ; then
 				template_dir="$(libshutil_realpath "./scripts/templates/backend/${TEMPLATE}.sh")"			
 				(
@@ -116,7 +117,7 @@ done
 					. "${template_dir}"
 				)
 			else
-				echo "[x] \"${TEMPLATE}\" is an unknown template for backend..."
+				echo "[x] template \"${TEMPLATE}\" not found."
 				exit 1
 			fi
 		;;

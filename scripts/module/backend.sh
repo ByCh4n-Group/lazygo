@@ -1,5 +1,3 @@
-#!/bin/sh
-
 case "${1}" in
 	"init")
 		libshutil_check_cmd "mkdir" "chmod" "go"
