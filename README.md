@@ -46,4 +46,4 @@ example usage:
     ~$ BASE_BACKEND=backend sh lazygo.sh backend init
 ```
 
-# [LICENSE "MIT"](https://github.com/ByCh4n-Group/lazygo/blob/main/LICENSE)
+## [LICENSE "MIT"](https://github.com/ByCh4n-Group/lazygo/blob/main/LICENSE)
